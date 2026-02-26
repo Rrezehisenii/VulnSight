@@ -1,0 +1,52 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>VulnSight Report</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; }
+    .card { border: 1px solid #ddd; padding: 14px; border-radius: 10px; margin-bottom: 12px; }
+    .tag { display:inline-block; padding: 2px 8px; border-radius: 999px; border:1px solid #ccc; font-size: 12px; }
+    h1 { margin: 0 0 8px 0; }
+    pre { white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>VulnSight Scan Report</h1>
+  <p><b>Scan date:</b> {{ scan_date }}</p>
+
+  {% for f in findings %}
+    <div class="card">
+      <div><b>{{ f.host }}:{{ f.port }}</b> — <span class="tag">{{ "OPEN" if f.open else "CLOSED" }}</span></div>
+
+      {% if f.open %}
+        <div><b>Service:</b> {{ f.service }}</div>
+        <div><b>Version:</b> {{ f.version }}</div>
+        <div><b>Risk:</b> {{ f.risk }}</div>
+
+        {% if f.cves and f.cves|length > 0 %}
+          <div><b>CVE Matches:</b> {{ f.cves|length }}</div>
+          <ul>
+            {% for c in f.cves %}
+              <li><b>{{ c.cve_id }}</b> — {{ c.severity }} {{ c.score }}<br/>{{ c.description }}</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div><b>CVE Matches:</b> 0</div>
+        {% endif %}
+
+        {% if f.banner %}
+          <details>
+            <summary>Show banner</summary>
+            <pre>{{ f.banner }}</pre>
+          </details>
+        {% endif %}
+      {% endif %}
+    </div>
+  {% endfor %}
+
+  <hr/>
+  <h3>Responsible Use</h3>
+  <p>This tool is for authorized testing in controlled environments. Results are “possible matches” and require manual verification.</p>
+</body>
+</html>
